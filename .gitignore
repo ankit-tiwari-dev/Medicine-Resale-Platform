@@ -21,6 +21,7 @@ tmp/
 *.py
 *.docx
 *.md
+!/README.md
 *.html
 *.txt
 *.pdf
