@@ -39,7 +39,6 @@ const CheckoutPage = () => {
   const [searchParams] = useSearchParams();
   const orderId = searchParams.get("orderId") || "";
   const [order, setOrder] = useState(null);
-  const [feedback, setFeedback] = useState("");
   const [loading, setLoading] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
 
@@ -49,7 +48,7 @@ const CheckoutPage = () => {
         try {
           const response = await getOrderDetails(orderId);
           setOrder(response?.data?.data || response?.data);
-        } catch (err) {
+        } catch {
           toast.error("Could not load order details.");
         }
       };
@@ -61,7 +60,6 @@ const CheckoutPage = () => {
 
   const onCreatePayment = async () => {
     setLoading(true);
-    setFeedback("");
     try {
       const response = await createPaymentOrder({ orderId, currency: "INR" });
       const razorpayOrder = response?.data?.data;
@@ -69,7 +67,6 @@ const CheckoutPage = () => {
       const isLoaded = await loadRazorpayScript();
       if (!isLoaded) {
         toast.error("Razorpay SDK failed to load. Check your connection.");
-        setProcessingAction(null);
         return;
       }
 
@@ -96,7 +93,7 @@ const CheckoutPage = () => {
                 setOrderPlaced(true);
                 toast.success("Payment Authorized Successfully");
               }
-            } catch (err) {
+            } catch {
               toast.error("Payment verification failed. Contact support.");
             }
           },

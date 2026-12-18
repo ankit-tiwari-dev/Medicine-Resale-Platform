@@ -4,11 +4,11 @@ import Button from "../../components/common/Button";
 import Container from "../../components/layout/Container";
 import { FormInput } from "../../components/forms/FormInput";
 import { extractErrorMessage } from "../../utils/errors";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import toast from "react-hot-toast";
 
 
 const RaiseDisputePage = () => {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const orderIdParam = searchParams.get("orderId") || "";
 

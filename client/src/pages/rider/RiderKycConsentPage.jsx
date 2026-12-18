@@ -19,7 +19,7 @@ const RiderKycConsentPage = () => {
       await submitKycConsent({ consentGiven });
       toast.success("Governance consent recorded.");
       navigate("/rider/kyc/upload-docs");
-    } catch (error) {
+    } catch {
       toast.error("Consent submission failed. Critical protocol error.");
     } finally {
       setLoading(false);

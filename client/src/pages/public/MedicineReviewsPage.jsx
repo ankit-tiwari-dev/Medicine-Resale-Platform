@@ -8,7 +8,7 @@ import EmptyState from "../../components/common/EmptyState";
 const MedicineReviewsPage = () => {
   const { medicineId } = useParams();
   const fetcher = useCallback(() => (medicineId === "all" ? Promise.resolve({ data: [] }) : getMedicineReviews(medicineId)), [medicineId]);
-  const { data, loading, error } = useApiQuery(fetcher, true);
+  const { data, loading } = useApiQuery(fetcher, true);
   const reviews = data || [];
 
   const renderStars = (rating) => {

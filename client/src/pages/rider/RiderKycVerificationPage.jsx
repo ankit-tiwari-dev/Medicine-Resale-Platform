@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 import { Landmark, FileScan, Building2, CheckCircle2, LockKeyhole } from "lucide-react";
 
 const RiderKycVerificationPage = () => {
-  const [docType, setDocType] = useState("pan");
+  const [docType] = useState("pan");
   const [loading, setLoading] = useState(false);
   const [verificationState, setVerificationState] = useState({
     aadhar: 'idle', // idle, pending, success
@@ -26,7 +26,7 @@ const RiderKycVerificationPage = () => {
 
       setVerificationState(prev => ({ ...prev, [action]: 'success' }));
       toast.success(`Digital ${action} verification finalized.`);
-    } catch (error) {
+    } catch {
       setVerificationState(prev => ({ ...prev, [action]: 'idle' }));
       toast.error("Verification engine mismatch. Manual review triggered.");
     } finally {

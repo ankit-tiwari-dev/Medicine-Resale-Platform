@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 
 const CartContext = createContext();
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook lives next to its provider; dev hot-reload only
 export const useCart = () => useContext(CartContext);
 
 export const CartProvider = ({ children }) => {
@@ -15,6 +16,7 @@ export const CartProvider = ({ children }) => {
 
     // Load cart on mount or user change
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/immutability -- effects run after render, so fetchCart is defined by then
         fetchCart();
         // Cleanup timers on unmount or user change
         return () => {
@@ -96,7 +98,7 @@ export const CartProvider = ({ children }) => {
 
                 await cartApi.addToCart({ medicineId: medicine._id, quantity: qty });
                 fetchCart(); // Sync to be safe
-            } catch (error) {
+            } catch {
                 toast.error('Failed to add to cart');
                 fetchCart(); // Revert on error
             }
@@ -124,7 +126,7 @@ export const CartProvider = ({ children }) => {
                     return String(currentId) !== String(medicineId);
                 }));
                 await cartApi.removeFromCart(medicineId);
-            } catch (error) {
+            } catch {
                 toast.error('Failed to remove item');
                 fetchCart();
             }
@@ -159,7 +161,7 @@ export const CartProvider = ({ children }) => {
                 try {
                     await cartApi.updateCartItemQuantity({ medicineId, quantity: newQty });
                     delete debounceTimers.current[medicineId];
-                } catch (error) {
+                } catch {
                     toast.error('Failed to sync quantity with server');
                     fetchCart(); // Revert to server state on error
                 }

@@ -11,7 +11,7 @@ import { ShoppingCart } from 'lucide-react';
  * A "Certificate of Authenticity" trust object.
  * Engineered for enterprise healthcare aesthetics.
  */
-export default function MedicineCard({ medicine, onAddToCart, loading = false }) {
+export default function MedicineCard({ medicine, loading = false }) {
     const navigate = useNavigate();
     const { user } = useAuth();
     const sellerId = medicine.sellerId?._id || medicine.sellerId;
@@ -22,7 +22,6 @@ export default function MedicineCard({ medicine, onAddToCart, loading = false })
         image,
         images,
         price,
-        adminVerified,
         riderVerified,
         category
     } = medicine;
@@ -42,6 +41,7 @@ export default function MedicineCard({ medicine, onAddToCart, loading = false })
 
     // Expiry check logic
     const isExpiringSoon = expiryDate
+        // eslint-disable-next-line react-hooks/purity -- 'expiring soon' badge only needs the current time at render
         ? new Date(expiryDate) < new Date(Date.now() + 90 * 24 * 60 * 60 * 1000)
         : false;
 

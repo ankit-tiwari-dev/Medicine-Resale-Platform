@@ -7,7 +7,7 @@ import { Wallet, CheckCircle2, Clock, ShieldCheck } from "lucide-react";
 import toast from "react-hot-toast";
 
 const RiderStatsPage = () => {
-  const { data, loading, error } = useApiQuery(getRiderStats, true);
+  const { data, loading } = useApiQuery(getRiderStats, true);
 
   const metrics = [
     { label: 'Weekly Earnings', value: '₹4,850', sub: '+12% from last cycle', icon: Wallet },

@@ -5,11 +5,10 @@ import Container from "../../components/layout/Container";
 import { FormInput } from "../../components/forms/FormInput";
 import { extractErrorMessage } from "../../utils/errors";
 import toast from "react-hot-toast";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ShieldCheck, Camera, FileSignature } from "lucide-react";
 
 const RiderConfirmCollectionPage = () => {
-  const navigate = useNavigate();
   const location = useLocation();
   const [medicineId, setMedicineId] = useState(location.state?.medicineId || "");
   const [proof, setProof] = useState(null);

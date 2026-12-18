@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { forgotPassword, resetPassword } from "../../api/authApi";
+import { forgotPassword } from "../../api/authApi";
 import { AlertMessage } from "../../components/common/AlertMessage";
 import Button from "../../components/common/Button";
 import { FormInput } from "../../components/forms/FormInput";
@@ -66,7 +66,7 @@ const ForgotPasswordPage = () => {
         toast.success("Password reset successfully!");
         
         const user = result.user;
-        const redirectPath = user.role === 'admin' ? '/admin' : '/rider' ? '/rider' : '/dashboard';
+        const redirectPath = user.role === 'admin' ? '/admin' : user.role === 'rider' ? '/rider' : '/dashboard';
         
         // Small delay to let the toast be seen and state to settle
         setTimeout(() => {
@@ -75,7 +75,7 @@ const ForgotPasswordPage = () => {
       } else {
         setError(result.message);
       }
-    } catch (err) {
+    } catch {
       setError("An unexpected error occurred. Please try again.");
     } finally {
       setLoading(false);

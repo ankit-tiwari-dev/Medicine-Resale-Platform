@@ -26,7 +26,7 @@ import {
 import EmptyState from "../../components/common/EmptyState";
 
 const MyMedicinesPage = () => {
-  const { data, loading, error, execute: refreshList } = useApiQuery(getMyMedicines, true);
+  const { data, loading, execute: refreshList } = useApiQuery(getMyMedicines, true);
   const [activeTab, setActiveTab] = useState('all');
   const [editItem, setEditItem] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
@@ -70,7 +70,6 @@ const MyMedicinesPage = () => {
         {lifecycleSteps.map((step, idx) => {
           const isCompleted = idx < currentIndex;
           const isActive = idx === currentIndex;
-          const isPending = idx > currentIndex;
 
           return (
             <div key={step.id} className="flex items-center flex-1 last:flex-none">

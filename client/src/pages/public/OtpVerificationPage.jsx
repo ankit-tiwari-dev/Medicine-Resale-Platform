@@ -11,7 +11,7 @@ const OtpVerificationPage = () => {
   const location = useLocation();
   const { otpSession, submitOtp, resendVerificationOtp, isSubmitting, rateLimit } = useAuth();
   const [otp, setOtp] = useState("");
-  const [email, setEmail] = useState(location.state?.email || otpSession?.email || "");
+  const [email] = useState(location.state?.email || otpSession?.email || "");
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
 

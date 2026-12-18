@@ -8,7 +8,7 @@ import { ShoppingCart, User, LogIn, UserPlus, Home, Info, PlusCircle } from "luc
 export default function Header() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const { cartCount } = useCart();
-    const { user, isAuthenticated } = useAuth();
+    const { isAuthenticated } = useAuth();
 
     const navLinks = [
         { name: "Home", path: "/", icon: Home },

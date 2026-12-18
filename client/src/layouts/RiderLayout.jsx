@@ -46,7 +46,7 @@ const riderNavGroups = [
 
 
 const RiderLayout = () => {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (

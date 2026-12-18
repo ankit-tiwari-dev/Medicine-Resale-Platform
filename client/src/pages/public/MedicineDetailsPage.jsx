@@ -26,7 +26,7 @@ import {
 const MedicineDetailsPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addToCart, cartItems, updateQuantity, removeFromCart } = useCart();
+  const { addToCart, cartItems, updateQuantity } = useCart();
   const { user } = useAuth();
   const [medicine, setMedicine] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -127,7 +127,7 @@ const MedicineDetailsPage = () => {
     );
   }
 
-  const { extractedData, image, images, price, adminVerified, riderVerified, description, seller, originalPrice, category, manufacturer, batchNumber, stock = 10 } = medicine;
+  const { extractedData, image, images, price, adminVerified, description, seller, originalPrice, category, manufacturer, stock = 10 } = medicine;
   const medicineImages = image ? [image] : (images?.length > 0 ? images : ['https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=800']);
 
   return (

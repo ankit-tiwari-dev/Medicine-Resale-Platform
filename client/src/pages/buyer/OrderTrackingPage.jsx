@@ -9,7 +9,7 @@ import Button from "../../components/common/Button";
 const OrderTrackingPage = () => {
   const { id } = useParams();
   const fetcher = useCallback(() => getOrderTracking(id), [id]);
-  const { data, loading, error } = useApiQuery(fetcher, true);
+  const { data, loading } = useApiQuery(fetcher, true);
   const order = data;
 
   if (loading) {
@@ -70,9 +70,8 @@ const OrderTrackingPage = () => {
                 {/* Timeline Line */}
                 <div className="absolute left-[17px] top-2 bottom-2 w-px bg-muted-foreground/10 border-l border-dashed border-muted-foreground/30" />
 
-                {steps.map((step, index) => {
+                {steps.map((step) => {
                   const isCompleted = statusHistory.some(h => h.status?.toLowerCase() === step.status) || currentStatus === step.status;
-                  const isCurrent = currentStatus === step.status;
 
                   return (
                     <div key={step.status} className={`relative flex gap-8 group ${!isCompleted && 'opacity-40'} font-sans`}>
