@@ -24,29 +24,28 @@ const LandingPage = () => {
       setHealthError("");
       setMedicinesError("");
 
-      try {
-        const [healthResponse, medicinesResponse] = await Promise.all([
-          getHealthStatus(),
-          browseMedicines({ status: "listed", limit: 8 })
-        ]);
+      // allSettled: a failing health check must not hide medicines that loaded fine, and vice versa.
+      const [healthResult, medicinesResult] = await Promise.allSettled([
+        getHealthStatus(),
+        browseMedicines({ status: "listed", limit: 8 })
+      ]);
 
-        setHealthStatus(healthResponse?.data || null);
-        setMedicines(medicinesResponse?.data?.data || []);
-      } catch (error) {
-        const status = error?.response?.status;
-        if (status === 401) {
-          setMedicinesError("Session expired. Please sign in again.");
-        } else {
-          setMedicinesError("Unable to fetch featured medicines at the moment.");
-        }
-
-        if (!healthStatus) {
-          setHealthError("Health endpoint unavailable");
-        }
-      } finally {
-        setHealthLoading(false);
-        setMedicinesLoading(false);
+      if (healthResult.status === "fulfilled") {
+        setHealthStatus(healthResult.value?.data || null);
+      } else {
+        setHealthError("Health endpoint unavailable");
       }
+
+      if (medicinesResult.status === "fulfilled") {
+        setMedicines(medicinesResult.value?.data?.data || []);
+      } else if (medicinesResult.reason?.response?.status === 401) {
+        setMedicinesError("Session expired. Please sign in again.");
+      } else {
+        setMedicinesError("Unable to fetch featured medicines at the moment.");
+      }
+
+      setHealthLoading(false);
+      setMedicinesLoading(false);
     };
 
     fetchLandingData();
