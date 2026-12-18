@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 const BrowseMedicinesPage = () => {
-  const { addToCart, cartItems, cartCount } = useCart();
+  const { cartItems, cartCount } = useCart();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -261,7 +261,6 @@ const BrowseMedicinesPage = () => {
                   <MedicineCard
                     key={medicine._id}
                     medicine={medicine}
-                    onAddToCart={addToCart}
                   />
                 ))}
               </div>

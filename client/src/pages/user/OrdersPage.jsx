@@ -3,10 +3,11 @@ import { getMyOrders } from "../../api/orderApi";
 import EmptyState from "../../components/common/EmptyState";
 import Container from "../../components/layout/Container";
 import { useApiQuery } from "../../hooks/useApiQuery";
+import LoadError from "../../components/common/LoadError";
 import Button from "../../components/common/Button";
 
 const OrdersPage = () => {
-  const { data, loading } = useApiQuery(getMyOrders, true);
+  const { data, loading, error, execute } = useApiQuery(getMyOrders, true);
   const orders = data || [];
 
   const getStatusStyles = (status) => {
@@ -41,6 +42,8 @@ const OrdersPage = () => {
               <div key={i} className="h-40 bg-card rounded-xl animate-pulse border border-border" />
             ))}
           </div>
+        ) : error ? (
+          <LoadError message={error} onRetry={execute} />
         ) : orders.length === 0 ? (
           <EmptyState
             title="No order records"

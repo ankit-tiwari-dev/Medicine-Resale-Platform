@@ -1,13 +1,14 @@
 import { getRiderStats } from "../../api/riderApi";
 import Container from "../../components/layout/Container";
 import { useApiQuery } from "../../hooks/useApiQuery";
+import LoadError from "../../components/common/LoadError";
 
 import { Link } from "react-router-dom";
 import { Wallet, CheckCircle2, Clock, ShieldCheck } from "lucide-react";
 import toast from "react-hot-toast";
 
 const RiderStatsPage = () => {
-  const { data, loading } = useApiQuery(getRiderStats, true);
+  const { data, loading, error, execute } = useApiQuery(getRiderStats, true);
 
   const metrics = [
     { label: 'Weekly Earnings', value: '₹4,850', sub: '+12% from last cycle', icon: Wallet },
@@ -41,6 +42,14 @@ const RiderStatsPage = () => {
           </div>
         </Container>
       </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <Container className="py-12">
+        <LoadError message={error} onRetry={execute} />
+      </Container>
     );
   }
 

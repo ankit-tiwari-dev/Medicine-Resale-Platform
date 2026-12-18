@@ -3,13 +3,14 @@ import { useParams, Link } from "react-router-dom";
 import { getOrderTracking } from "../../api/orderApi";
 import Container from "../../components/layout/Container";
 import { useApiQuery } from "../../hooks/useApiQuery";
+import LoadError from "../../components/common/LoadError";
 import Button from "../../components/common/Button";
 
 
 const OrderTrackingPage = () => {
   const { id } = useParams();
   const fetcher = useCallback(() => getOrderTracking(id), [id]);
-  const { data, loading } = useApiQuery(fetcher, true);
+  const { data, loading, error, execute } = useApiQuery(fetcher, true);
   const order = data;
 
   if (loading) {
@@ -20,6 +21,14 @@ const OrderTrackingPage = () => {
           <div className="h-96 bg-card rounded-2xl" />
         </Container>
       </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <Container className="py-12">
+        <LoadError message={error} onRetry={execute} />
+      </Container>
     );
   }
 

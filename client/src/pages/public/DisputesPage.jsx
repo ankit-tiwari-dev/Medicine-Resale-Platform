@@ -2,13 +2,14 @@ import { useState } from "react";
 import { getDisputes } from "../../api/disputeApi";
 import Container from "../../components/layout/Container";
 import { useApiQuery } from "../../hooks/useApiQuery";
+import LoadError from "../../components/common/LoadError";
 import Button from "../../components/common/Button";
 import EmptyState from "../../components/common/EmptyState";
 import { Link } from "react-router-dom";
 
 
 const DisputesPage = () => {
-  const { data, loading } = useApiQuery(getDisputes, true);
+  const { data, loading, error, execute } = useApiQuery(getDisputes, true);
   const [activeTab, setActiveTab] = useState('all');
   const disputes = data || [];
 
@@ -80,6 +81,8 @@ const DisputesPage = () => {
           <div className="space-y-4">
             {[1, 2, 3].map(i => <div key={i} className="h-32 bg-card rounded-[2rem] animate-pulse border border-border" />)}
           </div>
+        ) : error ? (
+          <LoadError message={error} onRetry={execute} />
         ) : disputes.length === 0 ? (
           <EmptyState
             title="Clean resolution history"

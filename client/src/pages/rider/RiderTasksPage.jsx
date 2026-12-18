@@ -1,6 +1,7 @@
 import { getRiderTasks } from "../../api/riderApi";
 import Container from "../../components/layout/Container";
 import { useApiQuery } from "../../hooks/useApiQuery";
+import LoadError from "../../components/common/LoadError";
 import Button from "../../components/common/Button";
 import EmptyState from "../../components/common/EmptyState";
 import { Link } from "react-router-dom";
@@ -19,7 +20,7 @@ import {
 const HUB_ADDRESS = "Health-Tech Central Hub, Electronic City Phase 1, Bengaluru, 560100";
 
 const RiderTasksPage = () => {
-  const { data, loading } = useApiQuery(getRiderTasks, true);
+  const { data, loading, error, execute } = useApiQuery(getRiderTasks, true);
   const tasks = data || [];
 
   const getStatusStyles = (status) => {
@@ -77,6 +78,8 @@ const RiderTasksPage = () => {
           <div className="space-y-4">
             {[1, 2, 3].map(i => <div key={i} className="h-40 bg-card rounded-xl animate-pulse border border-border" />)}
           </div>
+        ) : error ? (
+          <LoadError message={error} onRetry={execute} />
         ) : tasks.length === 0 ? (
           <EmptyState
             title="Assignment queue empty"
