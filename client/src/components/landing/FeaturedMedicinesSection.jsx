@@ -54,7 +54,7 @@ const FeaturedMedicinesSection = ({ medicines, loading, error }) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 px-6">
           {medicines.map((medicine) => (
             <div key={medicine._id}>
-              <MedicineCard medicine={medicine} onAddToCart={() => { }} />
+              <MedicineCard medicine={medicine} />
             </div>
           ))}
         </div>
