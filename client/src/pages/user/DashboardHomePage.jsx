@@ -81,12 +81,6 @@ const DashboardHomePage = () => {
     fetchActivity();
   }, []);
 
-  const quickActions = [
-    { title: "Browse Catalog", description: "Search verified medicines", icon: null, link: "/browse" },
-    { title: "Upload Medicine", description: "List for AI verification", icon: null, link: "/dashboard/upload-medicine" },
-    { title: "Active Orders", description: "Track delivery status", icon: null, link: "/dashboard/orders" },
-    { title: "Account Safety", description: "Security & KYC audit", icon: null, link: "/dashboard/profile" },
-  ];
 
   return (
     <div className="min-h-screen bg-muted/30 pb-20">

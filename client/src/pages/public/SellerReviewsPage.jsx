@@ -8,7 +8,7 @@ import EmptyState from "../../components/common/EmptyState";
 const SellerReviewsPage = () => {
   const { sellerId } = useParams();
   const fetcher = useCallback(() => getSellerReviews(sellerId), [sellerId]);
-  const { data, loading, error } = useApiQuery(fetcher, true);
+  const { data, loading } = useApiQuery(fetcher, true);
 
   const reviews = data?.reviews || [];
   const stats = data?.stats || { averageRating: 0, totalReviews: 0 };

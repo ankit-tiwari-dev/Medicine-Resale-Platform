@@ -30,6 +30,7 @@ const ProfilePage = () => {
 
   useEffect(() => {
     if (!isEditing && user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs the edit form with the loaded user; refactor tracked separately
       setForm({
         name: user.name || "",
         phone: user.phone || "",

@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import mongoose from 'mongoose';
 import cors from 'cors';
 import connectDB from "./config/db.js";
 import cookieParser from 'cookie-parser';
@@ -115,6 +116,24 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.get('/api/v1/health', (req, res) => res.status(200).json({ status: 'ok', uptime: process.uptime() }));
+// Health check used by the landing page, uptime monitors and the keep-alive workflow.
+// It pings MongoDB so each check also touches the database and reports when it is unreachable.
+app.get('/api/v1/health', async (req, res) => {
+  let db = 'down';
+  if (mongoose.connection.readyState === 1) {
+    try {
+      await mongoose.connection.db.admin().ping();
+      db = 'up';
+    } catch (err) {
+      logger.warn(`Health check DB ping failed: ${err.message}`);
+    }
+  }
+  const healthy = db === 'up';
+  res.status(healthy ? 200 : 503).json({
+    status: healthy ? 'ok' : 'degraded',
+    db,
+    uptime: process.uptime()
+  });
+});
 
 export default app;

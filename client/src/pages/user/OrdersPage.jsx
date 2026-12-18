@@ -6,7 +6,7 @@ import { useApiQuery } from "../../hooks/useApiQuery";
 import Button from "../../components/common/Button";
 
 const OrdersPage = () => {
-  const { data, loading, error } = useApiQuery(getMyOrders, true);
+  const { data, loading } = useApiQuery(getMyOrders, true);
   const orders = data || [];
 
   const getStatusStyles = (status) => {

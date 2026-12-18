@@ -2,7 +2,6 @@ import { useState, useCallback } from "react";
 import { assignRiderToMedicine, getAvailableRiders, getAdminMedicines } from "../../api/adminApi";
 import Button from "../../components/common/Button";
 import { useApiQuery } from "../../hooks/useApiQuery";
-import { extractErrorMessage } from "../../utils/errors";
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import { Search, Package, CheckCircle2, Truck, RotateCcw, X } from "lucide-react";

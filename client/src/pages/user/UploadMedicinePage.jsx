@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { scanMedicine, uploadMedicine } from "../../api/medicineApi";
 
 import Container from "../../components/layout/Container";
@@ -9,7 +9,6 @@ import { MEDICINE_CATEGORIES } from "../../utils/constants";
 import toast from "react-hot-toast";
 
 const UploadMedicinePage = () => {
-  const navigate = useNavigate();
   const [step, setStep] = useState('details'); // 'details' | 'verifying' | 'success'
   const [loading, setLoading] = useState(false);
   const [isScanning, setIsScanning] = useState(false);

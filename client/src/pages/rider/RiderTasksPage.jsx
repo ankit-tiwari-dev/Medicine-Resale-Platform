@@ -19,7 +19,7 @@ import {
 const HUB_ADDRESS = "Health-Tech Central Hub, Electronic City Phase 1, Bengaluru, 560100";
 
 const RiderTasksPage = () => {
-  const { data, loading, error } = useApiQuery(getRiderTasks, true);
+  const { data, loading } = useApiQuery(getRiderTasks, true);
   const tasks = data || [];
 
   const getStatusStyles = (status) => {

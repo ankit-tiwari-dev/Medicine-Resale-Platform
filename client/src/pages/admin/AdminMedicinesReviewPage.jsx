@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { getAdminMedicines, verifyAdminMedicine, approveCollection } from "../../api/adminApi";
 import Button from "../../components/common/Button";
 import { useApiQuery } from "../../hooks/useApiQuery";

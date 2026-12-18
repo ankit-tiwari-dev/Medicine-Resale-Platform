@@ -12,6 +12,7 @@ import {
 import { extractErrorMessage, isRateLimited } from "../utils/errors";
 import { storage } from "../utils/storage";
 
+// eslint-disable-next-line react-refresh/only-export-components -- context lives next to its provider; dev hot-reload only
 export const AuthContext = createContext(null);
 
 const resolveAuthTokens = (payload) => {

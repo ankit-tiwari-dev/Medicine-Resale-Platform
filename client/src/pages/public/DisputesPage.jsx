@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 
 
 const DisputesPage = () => {
-  const { data, loading, error } = useApiQuery(getDisputes, true);
+  const { data, loading } = useApiQuery(getDisputes, true);
   const [activeTab, setActiveTab] = useState('all');
   const disputes = data || [];
 

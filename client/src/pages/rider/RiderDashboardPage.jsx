@@ -31,7 +31,7 @@ const RiderDashboardPage = () => {
       await updateRiderDutyStatus(newStatus);
       toast.success(newStatus ? "Logistics Node: ACTIVE" : "Logistics Node: OFFLINE");
       refreshStats();
-    } catch (err) {
+    } catch {
       toast.error("Failed to update operational status.");
     }
   };

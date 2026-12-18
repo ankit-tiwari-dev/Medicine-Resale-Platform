@@ -43,7 +43,7 @@ const RiderKycUploadPage = () => {
       await uploadKycDocuments(docs);
       toast.success("Document vault synchronized successfully.");
       navigate("/rider/kyc/verify-docs");
-    } catch (error) {
+    } catch {
       toast.error("Vault synchronization failed. Storage server error.");
     } finally {
       setLoading(false);
