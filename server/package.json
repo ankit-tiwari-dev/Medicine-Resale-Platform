@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "nodemon -r dotenv/config --experimental-json-modules src/index.js",
     "start": "node --experimental-json-modules src/index.js",
-    "test": "cross-env NODE_OPTIONS='--experimental-vm-modules' ACCESS_TOKEN_SECRET=test_access_secret REFRESH_TOKEN_SECRET=test_refresh_secret JWT_SECRET=test_jwt_secret_supreme_fidelity NODE_ENV=test jest --runInBand"
+    "test": "cross-env NODE_OPTIONS='--experimental-vm-modules' ACCESS_TOKEN_SECRET=test_access_secret REFRESH_TOKEN_SECRET=test_refresh_secret JWT_SECRET=test_jwt_secret_supreme_fidelity RAZORPAY_KEY_ID=rzp_test_dummy RAZORPAY_KEY_SECRET=test_dummy_secret NODE_ENV=test jest --runInBand"
   },
   "author": "Ankit Tiwari",
   "license": "MIT",
