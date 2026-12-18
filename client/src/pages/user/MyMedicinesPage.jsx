@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { getMyMedicines, updateMedicine, deleteMedicine } from "../../api/medicineApi";
 import { useApiQuery } from "../../hooks/useApiQuery";
+import LoadError from "../../components/common/LoadError";
 import toast from "react-hot-toast";
 import Container from "../../components/layout/Container";
 import Button from "../../components/common/Button";
@@ -26,7 +27,7 @@ import {
 import EmptyState from "../../components/common/EmptyState";
 
 const MyMedicinesPage = () => {
-  const { data, loading, execute: refreshList } = useApiQuery(getMyMedicines, true);
+  const { data, loading, error, execute: refreshList } = useApiQuery(getMyMedicines, true);
   const [activeTab, setActiveTab] = useState('all');
   const [editItem, setEditItem] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
@@ -234,6 +235,8 @@ const MyMedicinesPage = () => {
               <div key={i} className="h-24 bg-card rounded-[2rem] animate-pulse border border-border" />
             ))}
           </div>
+        ) : error ? (
+          <LoadError message={error} onRetry={refreshList} />
         ) : items.length === 0 ? (
           <EmptyState
             title="Your warehouse is empty"

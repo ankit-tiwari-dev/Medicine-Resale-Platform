@@ -3,12 +3,13 @@ import { useParams, Link } from "react-router-dom";
 import { getSellerReviews } from "../../api/reviewApi";
 import Container from "../../components/layout/Container";
 import { useApiQuery } from "../../hooks/useApiQuery";
+import LoadError from "../../components/common/LoadError";
 import EmptyState from "../../components/common/EmptyState";
 
 const SellerReviewsPage = () => {
   const { sellerId } = useParams();
   const fetcher = useCallback(() => getSellerReviews(sellerId), [sellerId]);
-  const { data, loading } = useApiQuery(fetcher, true);
+  const { data, loading, error, execute } = useApiQuery(fetcher, true);
 
   const reviews = data?.reviews || [];
   const stats = data?.stats || { averageRating: 0, totalReviews: 0 };
@@ -68,6 +69,8 @@ const SellerReviewsPage = () => {
           <div className="space-y-4">
             {[1, 2, 3].map(i => <div key={i} className="h-32 bg-card rounded-2xl animate-pulse border border-border" />)}
           </div>
+        ) : error ? (
+          <LoadError message={error} onRetry={execute} />
         ) : reviews.length === 0 ? (
           <EmptyState
             title="No performance data"

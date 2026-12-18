@@ -3,12 +3,13 @@ import { useParams, Link } from "react-router-dom";
 import { getMedicineReviews } from "../../api/reviewApi";
 import Container from "../../components/layout/Container";
 import { useApiQuery } from "../../hooks/useApiQuery";
+import LoadError from "../../components/common/LoadError";
 import EmptyState from "../../components/common/EmptyState";
 
 const MedicineReviewsPage = () => {
   const { medicineId } = useParams();
   const fetcher = useCallback(() => (medicineId === "all" ? Promise.resolve({ data: [] }) : getMedicineReviews(medicineId)), [medicineId]);
-  const { data, loading } = useApiQuery(fetcher, true);
+  const { data, loading, error, execute } = useApiQuery(fetcher, true);
   const reviews = data || [];
 
   const renderStars = (rating) => {
@@ -45,6 +46,8 @@ const MedicineReviewsPage = () => {
           <div className="grid sm:grid-cols-2 gap-6">
             {[1, 2, 3, 4].map(i => <div key={i} className="h-40 bg-card rounded-[2rem] animate-pulse border border-border" />)}
           </div>
+        ) : error ? (
+          <LoadError message={error} onRetry={execute} />
         ) : reviews.length === 0 ? (
           <EmptyState
             title="No efficacy data mapped"
