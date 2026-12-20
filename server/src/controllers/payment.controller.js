@@ -18,6 +18,33 @@ const maskValue = (value = "", keep = 6) => {
     return `${value.slice(0, keep)}...${value.slice(-keep)}`;
 };
 
+// Constant-time comparison of two hex strings, so the check does not leak how many characters matched.
+const signaturesMatch = (expectedHex, providedHex) => {
+    if (typeof providedHex !== "string" || !/^[0-9a-f]+$/i.test(providedHex)) return false;
+    const expected = Buffer.from(expectedHex, "hex");
+    const provided = Buffer.from(providedHex, "hex");
+    return expected.length === provided.length && crypto.timingSafeEqual(expected, provided);
+};
+
+// The buyer paid but the order can no longer be fulfilled (an item was sold to someone else, or the
+// order expired). Cancel it, record the payment so it can be refunded, and free the buyer's reservations.
+const flagOrderForRefund = async (order, paymentId) => {
+    await Order.updateOne(
+        { _id: order._id, paymentStatus: { $ne: "completed" }, status: { $ne: "cancelled" } },
+        { $push: { statusHistory: { status: "cancelled", at: new Date(), by: "payment" } } }
+    );
+    await Order.updateOne(
+        { _id: order._id, paymentStatus: { $ne: "completed" } },
+        { $set: { status: "cancelled", paymentStatus: "refund_pending", razorpayPaymentId: paymentId } }
+    );
+    await Medicine.updateMany(
+        { _id: { $in: order.orderItems.map((item) => item.medicineId) }, status: "listed", reservedBy: order.buyerId },
+        { $unset: { reservedBy: 1, reservedUntil: 1 } }
+    );
+};
+
+const SOLD_OUT_MESSAGE = "Sorry, an item in this order is no longer available. Your payment will be refunded.";
+
 export const createPaymentOrder = asyncHandler(async (req, res) => {
     const { orderId, currency = "INR" } = req.body;
 
@@ -32,6 +59,10 @@ export const createPaymentOrder = asyncHandler(async (req, res) => {
 
     if (orderRecord.buyerId.toString() !== req.user._id.toString()) {
         throw new ApiError(403, "You are not authorized to pay for this order");
+    }
+
+    if (orderRecord.status !== "pending" || orderRecord.paymentStatus !== "pending") {
+        throw new ApiError(409, "This order can no longer be paid");
     }
 
     // Validate order amount
@@ -83,7 +114,7 @@ export const verifyPayment = asyncHandler(async (req, res) => {
         .update(body.toString())
         .digest("hex");
 
-    const isAuthentic = expectedSignature === razorpay_signature;
+    const isAuthentic = signaturesMatch(expectedSignature, razorpay_signature);
 
     if (!isAuthentic) {
         // Debug-only signal for local troubleshooting; does not expose full signature.
@@ -122,55 +153,94 @@ export const verifyPayment = asyncHandler(async (req, res) => {
         );
     }
 
-    // Wrap order + medicine updates in a transaction for atomicity
+    // The order expired or was cancelled before the payment arrived.
+    if (order.status !== "pending" || order.paymentStatus !== "pending") {
+        await flagOrderForRefund(order, razorpay_payment_id);
+        throw new ApiError(409, SOLD_OUT_MESSAGE);
+    }
+
+    // Claim the order and its medicines in one transaction. Each medicine is sold only if it is still
+    // listed and not held by another buyer's live reservation, so a late payment cannot take an item
+    // that someone else has reserved or bought in the meantime.
+    const SOLD_OUT = "SOLD_OUT";
+    let claimed = null;
     const session = await mongoose.startSession();
-    session.startTransaction();
 
     try {
-        order.paymentStatus = 'completed';
-        order.razorpayPaymentId = razorpay_payment_id;
-        order.razorpaySignature = razorpay_signature;
-        if (order.status === "pending") {
-            order.status = "paid";
-        }
-        const hasPaidHistory = (order.statusHistory || []).some((entry) => entry.status === "paid");
-        if (!hasPaidHistory) {
-            order.statusHistory.push({
-                status: 'paid',
-                at: new Date(),
-                by: 'payment'
-            });
-        }
-        await order.save({ session });
-
-        // Now officially mark medicines as sold
-        for (const item of order.orderItems) {
-            await Medicine.findByIdAndUpdate(
-                item.medicineId,
+        await session.withTransaction(async () => {
+            claimed = await Order.findOneAndUpdate(
+                {
+                    _id: order._id,
+                    buyerId: req.user._id,
+                    razorpayOrderId: razorpay_order_id,
+                    status: "pending",
+                    paymentStatus: "pending"
+                },
                 {
                     $set: {
-                        status: "sold",
-                        buyerId: req.user._id,
-                        paymentStatus: "completed"
+                        status: "paid",
+                        paymentStatus: "completed",
+                        razorpayPaymentId: razorpay_payment_id,
+                        razorpaySignature: razorpay_signature
                     },
-                    $unset: {
-                        reservedBy: 1,
-                        reservedUntil: 1
-                    }
+                    $push: { statusHistory: { status: "paid", at: new Date(), by: "payment" } }
                 },
-                { session }
+                { session, new: true }
+            );
+            if (!claimed) return;
+
+            const now = new Date();
+            for (const item of claimed.orderItems) {
+                const medicine = await Medicine.findOneAndUpdate(
+                    {
+                        _id: item.medicineId,
+                        status: "listed",
+                        $or: [
+                            { reservedBy: req.user._id },
+                            { reservedBy: null },
+                            { reservedUntil: { $lt: now } }
+                        ]
+                    },
+                    {
+                        $set: {
+                            status: "sold",
+                            buyerId: req.user._id,
+                            paymentStatus: "paid"
+                        },
+                        $unset: {
+                            reservedBy: 1,
+                            reservedUntil: 1
+                        }
+                    },
+                    { session }
+                );
+                if (!medicine) {
+                    // Throwing aborts the transaction, which rolls back the order claim too.
+                    throw new Error(SOLD_OUT);
+                }
+            }
+        });
+    } catch (error) {
+        if (error.message !== SOLD_OUT) throw error;
+        await flagOrderForRefund(order, razorpay_payment_id);
+        throw new ApiError(409, SOLD_OUT_MESSAGE);
+    } finally {
+        await session.endSession();
+    }
+
+    if (!claimed) {
+        // Another request changed the order between the read above and the claim.
+        const current = await Order.findById(order._id);
+        if (current?.paymentStatus === "completed") {
+            return res.status(200).json(
+                new ApiResponse(200, { success: true, alreadyVerified: true }, "Payment already verified")
             );
         }
-
-        await session.commitTransaction();
-        session.endSession();
-
-        return res.status(200).json(
-            new ApiResponse(200, { success: true }, "Payment verified successfully")
-        );
-    } catch (error) {
-        await session.abortTransaction();
-        session.endSession();
-        throw error;
+        await flagOrderForRefund(order, razorpay_payment_id);
+        throw new ApiError(409, SOLD_OUT_MESSAGE);
     }
+
+    return res.status(200).json(
+        new ApiResponse(200, { success: true }, "Payment verified successfully")
+    );
 });
