@@ -1,12 +1,13 @@
 name: Scheduled jobs
 
-# Runs the server's maintenance jobs on a schedule. Every 15 minutes it cancels orders that
+# Runs the server's maintenance jobs on a schedule. Every 5 minutes it cancels orders that
 # were not paid within 30 minutes and frees the medicines they had reserved.
-# GitHub may start scheduled runs late when it is busy, and it disables schedules
+# 5 minutes is the shortest interval GitHub allows, and runs may start late when GitHub
+# is busy (sometimes skipped entirely). GitHub also disables schedules
 # after 60 days without commits on a public repo.
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions: {}

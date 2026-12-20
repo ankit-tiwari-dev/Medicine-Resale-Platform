@@ -1,13 +1,14 @@
 name: Keep-alive
 
 # Render's free plan puts the server to sleep after 15 minutes without traffic.
-# This pings the health endpoint every 10 minutes; the endpoint also pings MongoDB,
+# This pings the health endpoint every 5 minutes; the endpoint also pings MongoDB,
 # so each run keeps the Atlas cluster active too.
-# GitHub may start scheduled runs late when it is busy, and it disables schedules
+# 5 minutes is the shortest interval GitHub allows, and runs may start late when GitHub
+# is busy (sometimes skipped entirely). GitHub also disables schedules
 # after 60 days without commits on a public repo.
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions: {}
