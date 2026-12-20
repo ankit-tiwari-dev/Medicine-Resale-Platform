@@ -50,8 +50,8 @@ const AppLayout = () => {
     <div className="relative h-screen bg-background flex flex-col overflow-hidden">
       {/* Mobile Top Header */}
       <header className="lg:hidden sticky top-0 z-40 h-16 bg-surface border-b border-border flex items-center justify-between px-4">
-        <Link to="/dashboard" onClick={() => setIsSidebarOpen(false)}>
-          <AppLogo />
+        <Link to="/dashboard" aria-label="MedAImart dashboard home" className="flex items-center" onClick={() => setIsSidebarOpen(false)}>
+          <AppLogo size="sm" />
         </Link>
         <div className="flex items-center gap-2">
           <ThemeSwitcher />
@@ -77,15 +77,9 @@ const AppLayout = () => {
           <div className="flex flex-col h-full">
             {/* Terminal Header */}
             <div className="h-24 flex items-center px-8 pt-4 border-b border-border/50 bg-muted/5 flex-shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary border border-primary/20 shadow-inner font-black text-[10px] uppercase tracking-widest">
-                  USR
-                </div>
-                <div>
-                  <div className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] mb-0.5 leading-none">Access Node</div>
-                  <div className="text-sm font-bold text-foreground font-serif tracking-tight">Clinical <span className="text-primary">Portal</span></div>
-                </div>
-              </div>
+              <Link to="/dashboard" aria-label="MedAImart dashboard home" className="flex items-center" onClick={() => setIsSidebarOpen(false)}>
+                <AppLogo label="Portal" />
+              </Link>
             </div>
 
             <div className="flex flex-col flex-1 p-4 min-h-0">

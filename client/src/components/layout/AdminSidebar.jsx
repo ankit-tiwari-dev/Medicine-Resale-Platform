@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { 
     LayoutDashboard, 
     ClipboardCheck, 
@@ -15,6 +15,7 @@ import {
     Shield
 } from 'lucide-react';
 import ThemeSwitcher from '../common/ThemeSwitcher';
+import { AppLogo } from '../common/AppLogo';
 import { useAuth } from '../../hooks/useAuth';
 
 const navItems = [
@@ -53,16 +54,9 @@ export default function AdminSidebar({ onNavItemClick }) {
             {/* Sidebar Header */}
             <div className="h-20 flex items-center px-6 pt-2 border-b border-border bg-card/80 backdrop-blur-md flex-shrink-0">
                 <div className="flex items-center justify-between w-full">
-                    <div className="flex items-center gap-3">
-                        <div className="size-8 bg-primary/10 rounded-lg flex items-center justify-center text-primary border border-primary/20 shadow-sm">
-                            <Shield className="size-4" />
-                        </div>
-                        <div className="flex flex-col">
-                            <span className="font-serif text-sm font-semibold tracking-tight text-foreground">
-                                MedAImart <span className="text-primary text-[9px] font-sans font-bold uppercase tracking-widest ml-1">Admin</span>
-                            </span>
-                        </div>
-                    </div>
+                    <Link to="/admin" aria-label="MedAImart admin home" className="flex items-center">
+                        <AppLogo size="sm" label="Admin" />
+                    </Link>
                 </div>
             </div>
 

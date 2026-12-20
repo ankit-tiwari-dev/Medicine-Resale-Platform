@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
+import { AppLogo } from "../components/common/AppLogo";
 import ThemeSwitcher from "../components/common/ThemeSwitcher";
 
 
@@ -63,16 +64,9 @@ const RiderLayout = () => {
 
         {/* Terminal Header */}
         <div className="h-24 flex items-center px-8 pt-4 border-b border-border/50 flex-shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary border border-primary/20 shadow-inner font-black text-[10px] uppercase tracking-widest">
-              SYS
-            </div>
-
-            <div>
-              <div className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] mb-0.5 leading-none">Fleet Node</div>
-              <div className="text-sm font-bold text-foreground font-serif tracking-tight">Logistics <span className="text-primary">v4.8</span></div>
-            </div>
-          </div>
+          <Link to="/rider" aria-label="MedAImart rider home" className="flex items-center" onClick={() => setIsMobileMenuOpen(false)}>
+            <AppLogo label="Rider" />
+          </Link>
         </div>
 
         {/* Navigation */}
@@ -123,15 +117,9 @@ const RiderLayout = () => {
 
       {/* Mobile Top Header */}
       <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-card/80 backdrop-blur-md border-b border-border/50 z-30 flex items-center justify-between px-4">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center text-primary border border-primary/20 shadow-inner font-black text-[9px] uppercase tracking-widest">
-            SYS
-          </div>
-          <div>
-            <div className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] leading-none mb-0.5">Fleet Node</div>
-            <div className="text-xs font-bold text-foreground font-serif tracking-tight leading-none">Logistics <span className="text-primary">v4.8</span></div>
-          </div>
-        </div>
+        <Link to="/rider" aria-label="MedAImart rider home" className="flex items-center">
+          <AppLogo size="sm" label="Rider" />
+        </Link>
         <button 
           onClick={() => setIsMobileMenuOpen(true)}
           className="w-10 h-10 flex items-center justify-center rounded-xl bg-muted/50 border border-border/50 text-foreground hover:bg-muted transition-colors"

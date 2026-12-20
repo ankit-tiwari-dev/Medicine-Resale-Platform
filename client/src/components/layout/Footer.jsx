@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { AppLogo } from "../common/AppLogo";
 
 export default function Footer() {
     const currentYear = new Date().getFullYear();
@@ -19,8 +20,8 @@ export default function Footer() {
             <div className="max-w-7xl mx-auto px-6 py-14 lg:py-16">
                 <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-12">
                     <div className="lg:col-span-5 space-y-4">
-                        <Link to="/" className="inline-block text-lg font-black tracking-tighter text-foreground normal-case">
-                            MedAImart
+                        <Link to="/" aria-label="MedAImart home" className="inline-flex">
+                            <AppLogo />
                         </Link>
                         <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
                             Secure marketplace for buying and selling verified medicines.

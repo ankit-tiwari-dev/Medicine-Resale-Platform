@@ -22,7 +22,7 @@ export default function Header() {
             <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
 
                 {/* Logo */}
-                <Link to="/">
+                <Link to="/" aria-label="MedAImart home" className="flex items-center">
                     <AppLogo />
                 </Link>
 

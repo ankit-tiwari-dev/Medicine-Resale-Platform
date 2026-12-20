@@ -15,11 +15,11 @@ const LandingTrustSections = () => {
   ];
 
   return (
-    <div className="space-y-40 py-20 bg-background">
+    <div className="space-y-24 lg:space-y-32 bg-background">
 
       {/* How It Works Section */}
       <section id="how-it-works" className="max-w-7xl mx-auto px-6">
-        <div className="grid lg:grid-cols-3 gap-20">
+        <div className="grid lg:grid-cols-3 gap-6 lg:gap-12">
           <div className="lg:col-span-3 border-b border-border pb-8">
             <h2 className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground uppercase font-serif">
               How It Works

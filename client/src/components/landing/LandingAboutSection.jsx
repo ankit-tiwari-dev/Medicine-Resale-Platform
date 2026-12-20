@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 const LandingAboutSection = () => {
   return (
-    <section id="about" className="max-w-4xl mx-auto px-6 space-y-8">
+    <section id="about" className="max-w-4xl mx-auto px-0 sm:px-6 space-y-8">
       <div className="space-y-4 text-center">
         <p className="text-[10px] font-bold uppercase tracking-widest text-primary">
           About MedAImart
@@ -12,7 +12,7 @@ const LandingAboutSection = () => {
         </h2>
       </div>
 
-      <div className="rounded-xl border border-border bg-card p-8 lg:p-10 shadow-sm space-y-6 text-left">
+      <div className="rounded-xl border border-border bg-card p-5 sm:p-8 lg:p-10 shadow-sm space-y-6 text-left">
         <p className="text-base lg:text-lg text-muted-foreground leading-relaxed">
           <strong className="text-foreground">MedAImart</strong> is a peer-to-peer web application that provides a
           secure marketplace for buying and selling verified medicines and medical supplies. The
@@ -34,7 +34,7 @@ const LandingAboutSection = () => {
         </p>
 
         {/* Google OAuth Explanation Section */}
-        <div className="rounded-lg border border-primary/20 bg-primary/5 p-6 space-y-3">
+        <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 sm:p-6 space-y-3">
           <h3 className="text-sm font-bold uppercase tracking-tight text-foreground flex items-center gap-2">
             🔑 Secure Authentication via Google Sign-In
           </h3>

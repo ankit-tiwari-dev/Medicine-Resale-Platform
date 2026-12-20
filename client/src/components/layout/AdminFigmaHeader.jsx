@@ -22,7 +22,7 @@ export default function AdminFigmaHeader({ onMenuToggle, isMenuOpen }) {
 
                         {/* Logo */}
                         <Link to="/admin" className="flex items-center gap-3 group">
-                            <AppLogo className="transition-transform group-hover:scale-105" />
+                            <AppLogo size="sm" className="transition-transform group-hover:scale-105" />
                             <div className="hidden xs:block border-l border-border/50 pl-3">
                                 <div className="text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-widest font-black mt-0.5">Admin Terminal</div>
                             </div>
