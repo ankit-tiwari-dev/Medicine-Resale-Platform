@@ -27,6 +27,22 @@ const refreshCookieOptions = {
     maxAge: 30 * 24 * 60 * 60 * 1000
 };
 
+// Roles a person may pick for themselves at signup. Admins are only created by an
+// existing admin (PATCH /admin/user/:id) or a server-side script.
+const SELF_SIGNUP_ROLES = ['user', 'rider'];
+
+const generateOtpCode = () => crypto.randomInt(100000, 1000000).toString();
+
+// Never log the code itself. In local development only, print it so the flow can be
+// tested without a working mailer.
+const logOtpIssued = (email, code, context) => {
+    if (process.env.NODE_ENV === 'development') {
+        logger.debug(`[dev only] ${context} OTP for ${email}: ${code}`);
+    } else {
+        logger.info(`${context} OTP issued`);
+    }
+};
+
 const generateAccessAndRefereshTokens = async (userId) => {
     try {
         const user = await User.findById(userId);
@@ -86,7 +102,7 @@ export const verifyOTP = asyncHandler(async (req, res) => {
         throw new ApiError(404, "Verification session expired or user not found");
     }
 
-    if (target.otpExpires < Date.now()) {
+    if (!target.otp || !target.otpExpires || target.otpExpires < Date.now()) {
         throw new ApiError(400, "OTP has expired. Please request a new one.");
     }
 
@@ -104,7 +120,9 @@ export const verifyOTP = asyncHandler(async (req, res) => {
             password: target.userData.password,
             name: target.userData.name,
             phone: target.userData.phone,
-            role: target.userData.role,
+            // Re-check the stored role: pending records written before the signup
+            // allowlist existed must not be able to create privileged accounts.
+            role: SELF_SIGNUP_ROLES.includes(target.userData.role) ? target.userData.role : 'user',
             isVerified: true
         });
 
@@ -307,8 +325,13 @@ export const registerLocal = asyncHandler(async (req, res) => {
         throw new ApiError(400, "Email, password, and name are required");
     }
 
-    if (password.length < 8) {
+    if (typeof password !== 'string' || password.length < 8) {
         throw new ApiError(400, "Password must be at least 8 characters long");
+    }
+
+    const signupRole = role === undefined || role === null || role === '' ? 'user' : role;
+    if (!SELF_SIGNUP_ROLES.includes(signupRole)) {
+        throw new ApiError(400, "Invalid role");
     }
 
     const existingUser = await User.findOne({ email });
@@ -316,8 +339,7 @@ export const registerLocal = asyncHandler(async (req, res) => {
         throw new ApiError(400, "User already exists");
     }
 
-    const isTestUser = email.startsWith('testuser');
-    const randomOTP = isTestUser ? "123456" : crypto.randomInt(100000, 999999).toString();
+    const randomOTP = generateOtpCode();
     const hashedOTP = await bcrypt.hash(randomOTP, 10);
     const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -332,7 +354,7 @@ export const registerLocal = asyncHandler(async (req, res) => {
                 name,
                 password: hashedPassword,
                 phone: phone || undefined,
-                role: role || 'user'
+                role: signupRole
             }
         },
         { upsert: true, new: true }
@@ -340,10 +362,10 @@ export const registerLocal = asyncHandler(async (req, res) => {
 
     // Try to send OTP email, but don't fail registration if it fails
     try {
-        logger.info(`[TESTING] Generated OTP for ${email}: ${randomOTP}`);
+        logOtpIssued(email, randomOTP, 'Registration');
         await sendOTP(email, randomOTP);
     } catch (emailError) {
-        console.error('Failed to send OTP email:', emailError.message);
+        logger.error(`Failed to send OTP email: ${emailError.message}`);
     }
 
     // Return sessionId instead of userId to clarify that account is NOT yet created.
@@ -366,7 +388,7 @@ export const resendOTP = asyncHandler(async (req, res) => {
             throw new ApiError(400, "This account is already verified. Please login.");
         }
         // Fallback for old mechanism
-        const randomOTP = crypto.randomInt(100000, 999999).toString();
+        const randomOTP = generateOtpCode();
         const hashedOTP = await bcrypt.hash(randomOTP, 10);
 
         existingUser.otp = hashedOTP;
@@ -374,11 +396,10 @@ export const resendOTP = asyncHandler(async (req, res) => {
         await existingUser.save();
 
         try {
-            logger.info(`[TESTING] Generated Resend OTP for ${email}: ${randomOTP}`);
+            logOtpIssued(email, randomOTP, 'Resend');
             await sendOTP(email, randomOTP);
         } catch (emailError) {
-            logger.error('Failed to resend OTP email:', emailError.message);
-            // We don't throw 500 here anymore. If OTP is in DB, the user/dev can still use it (via logs).
+            logger.error(`Failed to resend OTP email: ${emailError.message}`);
         }
         return res.status(200).json(new ApiResponse(200, {}, "A new verification code has been sent to your email."));
     }
@@ -390,7 +411,7 @@ export const resendOTP = asyncHandler(async (req, res) => {
         throw new ApiError(404, "User registration not found. Please register again.");
     }
 
-    const randomOTP = crypto.randomInt(100000, 999999).toString();
+    const randomOTP = generateOtpCode();
     const hashedOTP = await bcrypt.hash(randomOTP, 10);
 
     otpRecord.otp = hashedOTP;
@@ -398,10 +419,10 @@ export const resendOTP = asyncHandler(async (req, res) => {
     await otpRecord.save();
 
     try {
-        logger.info(`[TESTING] Generated Resend OTP for ${email}: ${randomOTP}`);
+        logOtpIssued(email, randomOTP, 'Resend');
         await sendOTP(email, randomOTP);
     } catch (emailError) {
-        logger.error('Failed to resend OTP email:', emailError.message);
+        logger.error(`Failed to resend OTP email: ${emailError.message}`);
         // Graceful failure: return success if OTP was updated in DB.
     }
 
@@ -496,7 +517,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
         throw new ApiError(400, "This account uses Google Login. Please use Google to sign in.");
     }
 
-    const randomOTP = crypto.randomInt(100000, 999999).toString();
+    const randomOTP = generateOtpCode();
     const hashedOTP = await bcrypt.hash(randomOTP, 10);
 
     user.otp = hashedOTP;
@@ -504,9 +525,10 @@ export const forgotPassword = asyncHandler(async (req, res) => {
     await user.save({ validateBeforeSave: false });
 
     try {
+        logOtpIssued(email, randomOTP, 'Password reset');
         await sendOTP(email, randomOTP);
     } catch (error) {
-        console.error("Failed to send reset OTP:", error);
+        logger.error(`Failed to send reset OTP: ${error.message}`);
         throw new ApiError(500, "Failed to send verification code. Please try again.");
     }
 
