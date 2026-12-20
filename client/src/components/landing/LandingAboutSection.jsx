@@ -24,10 +24,10 @@ const LandingAboutSection = () => {
         <p className="text-sm text-muted-foreground leading-relaxed">
           MedAImart is operated at{" "}
           <a
-            href="https://medicine-resale-platform.vercel.app"
+            href="https://medaimart.vercel.app"
             className="text-foreground underline underline-offset-2 hover:text-primary transition-colors"
           >
-            medicine-resale-platform.vercel.app
+            medaimart.vercel.app
           </a>
           . Users can create an account with email and password, or sign in with their Google
           account to access buyer, seller, and delivery features securely.
