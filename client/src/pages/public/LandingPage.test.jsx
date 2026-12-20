@@ -29,8 +29,8 @@ describe("LandingPage featured medicines", () => {
 
     renderPage();
 
-    expect(await screen.findByText("Inventory Empty")).toBeTruthy();
-    expect(screen.queryByText("Sync Error")).toBeNull();
+    expect(await screen.findByText("No verified listings yet")).toBeTruthy();
+    expect(screen.queryByText("Listings couldn't load")).toBeNull();
   });
 
   it("shows the featured-medicines error when the medicines request fails", async () => {
@@ -39,7 +39,7 @@ describe("LandingPage featured medicines", () => {
 
     renderPage();
 
-    expect(await screen.findByText("Sync Error")).toBeTruthy();
+    expect(await screen.findByText("Listings couldn't load")).toBeTruthy();
     expect(screen.getByText("Unable to fetch featured medicines at the moment.")).toBeTruthy();
   });
 });
