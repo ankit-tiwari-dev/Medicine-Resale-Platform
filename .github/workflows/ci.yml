@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Weekly run (Monday 03:00 UTC) so breakage from runner, Node or install-time downloads shows up
+  # even without commits. Deploy ignores these runs: it only deploys CI runs started by a push.
+  schedule:
+    - cron: "0 3 * * 1"
 
 permissions:
   contents: read

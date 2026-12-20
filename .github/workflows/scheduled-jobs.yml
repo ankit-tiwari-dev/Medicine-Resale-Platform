@@ -1,0 +1,35 @@
+name: Scheduled jobs
+
+# Runs the server's maintenance jobs on a schedule. Every 15 minutes it cancels orders that
+# were not paid within 30 minutes and frees the medicines they had reserved.
+# GitHub may start scheduled runs late when it is busy, and it disables schedules
+# after 60 days without commits on a public repo.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  expire-orders:
+    name: Expire unpaid orders
+    # Skipped until the repository variable is set (Settings > Secrets and variables > Actions > Variables),
+    # e.g. https://your-service.onrender.com. Also set the CRON_SECRET secret here and on the Render service.
+    if: vars.RENDER_API_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: POST expire-orders job
+        env:
+          API_URL: ${{ vars.RENDER_API_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        # A sleeping Render instance can take ~60 s to wake, so allow a long timeout and retry.
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::error::Secret CRON_SECRET is not set."
+            exit 1
+          fi
+          curl --fail --silent --show-error --retry 3 --retry-delay 20 --retry-all-errors --max-time 90 \
+            -X POST -H "x-cron-secret: $CRON_SECRET" \
+            "${API_URL%/}/api/v1/internal/jobs/expire-orders"
