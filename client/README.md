@@ -1,6 +1,8 @@
-# MedAImart Client Portal
+# MedAImart client
 
-This is the React + Vite frontend for **MedAImart**, a secure peer-to-peer marketplace for buying, selling, and redistributing verified surplus medicines.
+The React + Vite frontend for [MedAImart](../README.md), a marketplace for reselling verified, unexpired medicines. It is deployed on Vercel at https://medaimart.vercel.app.
+
+> The Search Console steps below use the original address, `https://medicine-resale-platform.vercel.app`, on purpose: the Search Console property is tied to that address, which still serves the same app.
 
 ## Google Search Console Site Verification
 
@@ -35,17 +37,22 @@ To verify ownership of the home page URL (`https://medicine-resale-platform.verc
 
 ---
 
-## Development Setup
+## Development
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Run local development server:
-   ```bash
-   npm run dev
-   ```
-3. Build for production:
-   ```bash
-   npm run build
-   ```
+```bash
+npm ci
+npm run dev       # http://localhost:5173
+npm test          # Vitest
+npm run lint      # ESLint
+npm run build     # production build in dist/
+npm run preview   # serve the build locally
+```
+
+Create `client/.env` with `VITE_API_URL` and `VITE_RAZORPAY_KEY_ID`; see the root [README](../README.md#environment-variables).
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md): folder layout, providers, API layer, auth and cart state
+- [Pages and routing](docs/PAGES_AND_ROUTING.md)
+- [Components](docs/COMPONENTS.md)
+- [Theming](docs/THEMING.md)
