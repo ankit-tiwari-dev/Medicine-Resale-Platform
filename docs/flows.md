@@ -271,13 +271,14 @@ sequenceDiagram
     participant G as Gmail API
 
     U->>API: POST /auth/register {name, email, password, phone?, role?}
+    API->>API: role must be user (default) or rider, else 400
     API->>DB: upsert Otp {email, hashed OTP, hashed password, role}
     API->>G: send 6-digit code (valid 10 min)
     API-->>U: 201 {sessionId, email}
     U->>API: POST /auth/verify-otp {email or sessionId, otp}
-    API->>DB: create User (isVerified true), and a Rider profile if role is rider
+    API->>DB: create User (isVerified true, role re-checked), and a Rider profile if role is rider
     API->>DB: delete Otp
     API-->>U: 200 user + accessToken, cookies set
 ```
 
-Signing up as a rider (`/register-rider` in the client) sends `role: "rider"`; the new `Rider` profile starts unverified and off duty. Google sign-in skips the OTP step and creates a `user` account on first login.
+Signing up as a rider (`/register-rider` in the client) sends `role: "rider"`; the new `Rider` profile starts unverified and off duty. Google sign-in skips the OTP step and creates a `user` account on first login. No sign-up path creates an admin; see [Create an admin account](development.md#create-an-admin-account).

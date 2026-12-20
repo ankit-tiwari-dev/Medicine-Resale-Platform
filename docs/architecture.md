@@ -223,7 +223,8 @@ Notes on the model:
 
 ### Authentication
 
-- **Email and password.** Registration stores the request in `Otp` and emails a 6-digit code (valid 10 minutes). The `User` is created only when the code is verified. Passwords and OTPs are hashed with bcrypt.
+- **Email and password.** Registration stores the request in `Otp` and emails a random 6-digit code (valid 10 minutes). The `User` is created only when the code is verified. Passwords and OTPs are hashed with bcrypt, and codes are not written to the logs (except at `debug` level with `NODE_ENV=development`).
+- **Roles at sign-up.** A person can sign up only as `user` or `rider`; any other role is refused with `400`, and the role is checked again when the account is created. Admins are made by an existing admin (`PATCH /admin/user/:id`) or directly in the database. `PATCH /auth/profile` ignores `role`.
 - **Google OAuth.** `GET /auth/google` sets an `oauth_state` cookie and redirects to Google; `GET /auth/callback` checks the state, finds or creates the user, and redirects to the client's `/auth/callback` page with the tokens.
 - **Tokens.** Login returns a JWT access token (1 day) and a refresh token (30 days). Both are set as `httpOnly` cookies (`SameSite=Lax`, `Secure` in production) and also returned in the body. The client stores them in `localStorage` and sends `Authorization: Bearer <token>`. The server stores only a SHA-256 hash of the current refresh token and rotates it on every refresh, so an old refresh token stops working.
 - **Password reset.** `forgot-password` emails a code valid 15 minutes; `reset-password` sets the new password, clears the stored refresh token (signing out other sessions) and logs the user in.

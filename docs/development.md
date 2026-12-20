@@ -17,6 +17,7 @@ The server tests need no database or secrets: they start a throwaway MongoDB wit
 | `server/test/health.test.js` | `GET /health` returns `200` with the database up and `503` with it down |
 | `server/test/payment.test.js` | Payment verification: success, no double-selling, reservations held by others, expired orders, idempotency, forged signatures; create-order refusing non-pending orders |
 | `server/test/jobs.test.js` | `expireStaleOrders` and the `x-cron-secret` check on its endpoint |
+| `server/test/auth-security.test.js` | Sign-up roles (default `user`, riders get a `Rider` profile, no other role at sign-up or via profile update), admin user routes closed to non-admins, codes kept out of the logs, used and expired codes rejected |
 | `client/src/**/*.test.jsx` | Checkout, landing page, forgot password, raise dispute, and load-error states |
 
 CI runs the same commands on every pull request; see [deployment.md](deployment.md#cicd-pipeline).
@@ -43,14 +44,20 @@ Only MongoDB, the JWT secrets and the Razorpay keys are needed to start the serv
 | `GROQ_API_KEY` | Medicine scans and uploads use mock data ("Mock Medicine NN", expiry one year ahead, MRP 100). Rider KYC document checks fail with `400`. You can also force mock data with `forceMock=true` on `POST /medicines/scan` or `/medicines/upload`. |
 | Cloudinary variables | The server logs a warning at start-up, and every image upload (medicines, avatars, KYC, proofs, evidence) fails with `500`. |
 | `CLIENT_ID`, `CLIENT_SECRET`, `REDIRECT_URI` | Google sign-in fails. |
-| `SYSTEM_REFRESH_TOKEN` | No emails are sent. Registration still succeeds, and the server writes the OTP to its log at `info` level, so you can read the code from the console. Forgot-password returns `500`. |
+| `SYSTEM_REFRESH_TOKEN` | No emails are sent. Registration and resend still succeed; forgot-password returns `500`. To read a code without email, see [Verification codes in local development](#verification-codes-in-local-development). |
 | `CRON_SECRET` | `POST /internal/jobs/expire-orders` returns `503`; nothing else is affected. |
 
 For checkout, use Razorpay **test mode** keys and Razorpay's test cards.
 
+## Verification codes in local development
+
+The server never writes verification codes to its logs, except in local development. With `NODE_ENV=development` in `server/.env`, each code issued for registration, resend or password reset is logged at `debug` level (console and `logs/combined.log`), so you can finish the flow without a working mailer. With any other `NODE_ENV`, the server logs only that a code was issued, without the code or the email address.
+
+There is no fixed test code: every account, including test accounts, receives a random 6-digit code.
+
 ## Create an admin account
 
-There is no seed script. Register a normal account through the app, then set its role in the database, for example in `mongosh`:
+Sign-up only creates `user` and `rider` accounts, and there is no seed script. An admin is made either by an existing admin (`PATCH /admin/user/:id` with `role: "admin"`) or, for the first one, directly in the database. Register a normal account through the app, then set its role, for example in `mongosh`:
 
 ```js
 db.users.updateOne({ email: "you@example.com" }, { $set: { role: "admin" } })

@@ -39,7 +39,7 @@ The seller is paid when the admin approves the collection, not when a buyer pays
 
 ### Roles
 
-The server has three roles: `user`, `rider` and `admin`. "Seller" and "buyer" are not separate roles: every `user` account can both sell and buy (it cannot buy its own listings).
+The server has three roles: `user`, `rider` and `admin`. "Seller" and "buyer" are not separate roles: every `user` account can both sell and buy (it cannot buy its own listings). Anyone can sign up as a `user` or a `rider`; admin accounts are created by an existing admin or in the database ([how](docs/development.md#create-an-admin-account)).
 
 | Role | What they do |
 |---|---|

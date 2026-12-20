@@ -51,21 +51,21 @@ Public. Starts a registration and emails a 6-digit code (valid 10 minutes). The 
 | `email` | string | Yes | Stored lower-case |
 | `password` | string | Yes | At least 8 characters |
 | `phone` | string | No | Unique if given |
-| `role` | string | No | `user` (default) or `rider` |
+| `role` | string | No | `user` (default) or `rider`. Any other value is refused. Admin accounts cannot be created here. |
 
-`201`: `data: { sessionId, email }`. Errors: `400` missing fields, short password, or the email already has an account.
+`201`: `data: { sessionId, email }`. Errors: `400` missing fields, short password, a role other than `user` or `rider`, or the email already has an account.
 
 ### `POST /auth/verify-otp`
 
-Public. Verifies the code, creates the user (and a `Rider` profile for riders), sends a welcome email, and signs the user in.
+Public. Verifies the code, creates the user (and a `Rider` profile for riders), sends a welcome email, and signs the user in. The role is checked again when the account is created: a pending registration whose role is not `user` or `rider` becomes a `user` account. Each code works once: the pending registration is deleted on success.
 
 Body: the identifier as `sessionId`, `userId` or `email`, and the code as `otp` or `userOtp`.
 
 ```json
-{ "email": "asha@example.com", "otp": "123456" }
+{ "email": "asha@example.com", "otp": "482913" }
 ```
 
-`200`: `data: { user: { id, name, email, role }, accessToken }`; sets the `accessToken` and `refreshToken` cookies. Errors: `400` missing identifier or code, expired or wrong code; `404` no pending registration.
+`200`: `data: { user: { id, name, email, role }, accessToken }`; sets the `accessToken` and `refreshToken` cookies. Errors: `400` missing identifier or code, wrong code, or no current code (older than 10 minutes, or already used); `404` nothing found for the identifier (for example a `sessionId` whose registration was already completed).
 
 ### `POST /auth/resend-otp`
 
@@ -109,7 +109,7 @@ Any signed-in user. `multipart/form-data` with one file field `avatar`. `200`: `
 
 ### `POST /auth/forgot-password`
 
-Public. Body `{ "email": "..." }`. Emails a reset code (valid 15 minutes). Errors: `400` Google-only account; `404` no such user; `500` email could not be sent.
+Public. Body `{ "email": "..." }`. Emails a reset code (valid 15 minutes, unlike the 10 minutes of sign-up codes). Errors: `400` Google-only account; `404` no such user; `500` email could not be sent.
 
 ### `POST /auth/reset-password`
 
