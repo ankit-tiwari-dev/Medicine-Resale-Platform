@@ -28,5 +28,6 @@ tmp/
 *.pdf
 *.jpg
 *.png
+!client/public/*.png
 *.jpeg
 *.pptx

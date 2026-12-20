@@ -15,13 +15,13 @@ export default function AuthSplitLayout() {
 
         {/* Left Side: Minimal Message (Hidden on Mobile) */}
         <aside className="hidden lg:flex lg:w-1/2 flex-col justify-center p-20 bg-black text-white px-24">
-          <div className="max-w-md space-y-12">
-            <Link to="/">
-              <AppLogo className="text-white" />
+          <div className="max-w-md space-y-10">
+            <Link to="/" aria-label="MedAImart home" className="inline-flex">
+              <AppLogo size="lg" tone="dark" />
             </Link>
 
-            <h1 className="text-6xl font-black tracking-tighter normal-case leading-[0.85]">
-              MedAImart
+            <h1 className="font-serif text-5xl font-bold tracking-tight leading-[1.05]">
+              Verified medicines, resold safely.
             </h1>
 
             <div className="h-px w-12 bg-white/20" />
@@ -41,6 +41,10 @@ export default function AuthSplitLayout() {
             <Link to="/" className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2">
               <span className="tracking-widest">&larr;</span> Home
 
+            </Link>
+
+            <Link to="/" aria-label="MedAImart home" className="flex items-center lg:hidden">
+              <AppLogo size="sm" />
             </Link>
 
             <ThemeSwitcher />

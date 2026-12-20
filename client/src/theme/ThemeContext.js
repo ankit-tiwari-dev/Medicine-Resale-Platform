@@ -87,3 +87,6 @@ export const useTheme = () => {
     }
     return context;
 };
+
+// Non-throwing variant for shared components (e.g. the logo) that may render outside the provider in tests.
+export const useIsDarkMode = () => useContext(ThemeContext)?.isDarkMode ?? false;
