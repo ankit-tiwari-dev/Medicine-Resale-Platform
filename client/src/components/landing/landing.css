@@ -1,0 +1,222 @@
+/*
+ * Landing page styles that Tailwind utilities can't express cleanly:
+ * the logo's blue -> teal -> green accent (light and dark versions),
+ * the CTA hover, and the hover lift. The rest of the page is the
+ * monochrome theme tokens.
+ */
+.lp {
+  --lp-from: #1f6fd1;
+  --lp-via: #0f8291;
+  --lp-to: #158a5f;
+  --lp-grad: linear-gradient(90deg, var(--lp-from), var(--lp-via), var(--lp-to));
+  --lp-grad-v: linear-gradient(180deg, var(--lp-from), var(--lp-via), var(--lp-to));
+}
+
+.dark .lp {
+  --lp-from: #4aa8ff;
+  --lp-via: #3cc6cf;
+  --lp-to: #3ddc97;
+}
+
+.lp-grad-text {
+  background-image: var(--lp-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lp-grad-bg {
+  background-image: var(--lp-grad);
+}
+
+/* Text or icons sitting on the gradient. */
+.lp-on-grad {
+  color: #ffffff;
+}
+
+.dark .lp-on-grad {
+  color: #000000;
+}
+
+.lp-grad-bg-v {
+  background-image: var(--lp-grad-v);
+}
+
+/* Buttons: one pair. The primary fills with the brand gradient on hover. */
+.lp-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border-radius: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.lp-btn:hover {
+  transform: translateY(-1px);
+}
+
+.lp-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.lp-btn:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 3px;
+}
+
+.lp-btn-primary {
+  background-color: var(--color-foreground);
+  color: var(--color-background);
+}
+
+.lp-btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--lp-grad);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.lp-btn-primary:hover::before,
+.lp-btn-primary:focus-visible::before {
+  opacity: 1;
+}
+
+.lp-btn-secondary {
+  border: 1px solid var(--color-border);
+  color: var(--color-foreground);
+  background-color: var(--color-background);
+}
+
+.lp-btn-secondary:hover {
+  border-color: color-mix(in srgb, var(--color-foreground) 45%, transparent);
+}
+
+.lp-btn .lp-arrow {
+  transition: transform 0.18s ease;
+}
+
+.lp-btn:hover .lp-arrow,
+.lp-link:hover .lp-arrow {
+  transform: translateX(3px);
+}
+
+/* Text link with an underline that draws in on hover. */
+.lp-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.25s ease;
+}
+
+.lp-link:hover,
+.lp-link:focus-visible {
+  background-size: 100% 1px;
+}
+
+.lp-lift {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lp-lift:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--color-foreground) 25%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-btn,
+  .lp-btn::before,
+  .lp-btn .lp-arrow,
+  .lp-link,
+  .lp-lift {
+    transition: none;
+  }
+
+  .lp-btn:hover,
+  .lp-btn:active,
+  .lp-lift:hover,
+  .lp-btn:hover .lp-arrow,
+  .lp-link:hover .lp-arrow {
+    transform: none;
+  }
+}
+
+/*
+ * Entrance motion, in CSS so the landing page adds no animation library to
+ * the bundle. Runs once on load; delays come from --lp-delay.
+ */
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes lp-fade-in {
+  from {
+    opacity: 0.35;
+  }
+}
+
+@keyframes lp-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  70% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes lp-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.lp-enter {
+  animation: lp-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--lp-delay, 0ms);
+}
+
+.lp-step {
+  animation: lp-fade-in 0.3s ease both;
+  animation-delay: var(--lp-delay, 0ms);
+}
+
+.lp-tick {
+  animation: lp-pop 0.4s ease-out both;
+  animation-delay: var(--lp-delay, 0ms);
+}
+
+.lp-progress {
+  transform-origin: top;
+  animation: lp-grow var(--lp-duration, 1.4s) linear both;
+  animation-delay: var(--lp-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-enter,
+  .lp-step,
+  .lp-tick,
+  .lp-progress {
+    animation: none;
+  }
+}

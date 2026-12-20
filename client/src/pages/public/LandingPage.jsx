@@ -4,9 +4,9 @@ import { browseMedicines } from "../../api/medicineApi";
 import LandingHero from "../../components/landing/LandingHero";
 import LandingAboutSection from "../../components/landing/LandingAboutSection";
 import FeaturedMedicinesSection from "../../components/landing/FeaturedMedicinesSection";
-import LandingTrustSections from "../../components/landing/LandingTrustSections";
-import Section from "../../components/layout/Section";
-import Container from "../../components/layout/Container";
+import LandingHowItWorks from "../../components/landing/LandingHowItWorks";
+import LandingSafetySection from "../../components/landing/LandingSafetySection";
+import "../../components/landing/landing.css";
 
 const LandingPage = () => {
   const [healthLoading, setHealthLoading] = useState(true);
@@ -52,35 +52,14 @@ const LandingPage = () => {
   }, []);
 
   return (
-    <>
-      {/* Hero Section */}
-      <Section>
-        <Container>
-          <LandingHero healthStatus={healthStatus} healthLoading={healthLoading} healthError={healthError} />
-        </Container>
-      </Section>
-
-      {/* App Purpose - visible for OAuth / policy review */}
-      <Section muted>
-        <Container>
-          <LandingAboutSection />
-        </Container>
-      </Section>
-
-      {/* Featured Medicines Section */}
-      <Section>
-        <Container>
-          <FeaturedMedicinesSection medicines={medicines} loading={medicinesLoading} error={medicinesError} />
-        </Container>
-      </Section>
-
-      {/* Trust & Proof Section */}
-      <Section text-center>
-        <Container>
-          <LandingTrustSections />
-        </Container>
-      </Section>
-    </>
+    <div className="lp">
+      <LandingHero healthStatus={healthStatus} healthLoading={healthLoading} healthError={healthError} />
+      <LandingHowItWorks />
+      <FeaturedMedicinesSection medicines={medicines} loading={medicinesLoading} error={medicinesError} />
+      <LandingSafetySection />
+      {/* App purpose and Google data use: required on the home page for Google OAuth verification. */}
+      <LandingAboutSection />
+    </div>
   );
 };
 

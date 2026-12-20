@@ -1,41 +1,68 @@
+import { useContext } from "react";
 import { Link } from "react-router-dom";
-import Button from "../common/Button";
+import { ArrowRight, CalendarCheck, CreditCard, Truck } from "lucide-react";
+import { AuthContext } from "../../context/AuthContext";
+import HeroListingCard from "./HeroListingCard";
+
+const FACTS = [
+  { icon: CalendarCheck, text: "At least 30 days to expiry" },
+  { icon: Truck, text: "Collected by KYC-verified riders" },
+  { icon: CreditCard, text: "Payments through Razorpay" },
+];
+
+// Staggered entrance on load (CSS in landing.css; off under prefers-reduced-motion).
+const delay = (ms) => ({ "--lp-delay": `${ms}ms` });
 
 const LandingHero = () => {
+  // Read the context directly so the hero also renders outside AuthProvider (tests).
+  const isAuthenticated = Boolean(useContext(AuthContext)?.isAuthenticated);
+  const sellPath = isAuthenticated ? "/dashboard/upload-medicine" : "/register";
+
   return (
-    <div className="relative py-32 lg:py-56 overflow-hidden bg-background flex flex-col items-center text-center px-6">
-      <div className="max-w-4xl space-y-10">
-        <p className="text-xs font-bold tracking-[0.35em] text-primary normal-case">
-          MedAImart
-        </p>
+    <section aria-labelledby="hero-title" className="border-b border-border/60">
+      <div className="max-w-7xl mx-auto px-6 py-14 sm:py-16 lg:py-20 lg:min-h-[min(calc(100svh-4rem),760px)] grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16 items-center">
+        <div className="max-w-xl">
+          <h1
+            id="hero-title"
+            className="lp-enter font-serif text-[2.5rem] leading-[1.08] sm:text-5xl lg:text-[3.5rem] font-semibold tracking-tight text-foreground"
+            style={delay(50)}
+          >
+            Unused medicines, verified before they&apos;re resold.
+          </h1>
 
-        <h1 className="text-5xl lg:text-7xl font-bold tracking-tight text-foreground leading-[1.05] normal-case font-serif">
-          MedAImart
-        </h1>
+          <p className="lp-enter mt-5 text-lg leading-relaxed text-muted-foreground" style={delay(130)}>
+            Sell the medicines you no longer need, or buy them for less. AI reads every label, an admin
+            verifies it and a rider collects it before anything goes on sale.
+          </p>
 
-        <p className="text-xl lg:text-2xl text-muted-foreground font-medium max-w-3xl mx-auto leading-relaxed">
-          A secure peer-to-peer marketplace for buying, selling, and redistributing verified surplus medicines.
-        </p>
+          <div className="lp-enter mt-8 flex flex-col sm:flex-row gap-3" style={delay(210)}>
+            <Link to="/browse" className="lp-btn lp-btn-primary">
+              Start buying
+              <ArrowRight size={16} className="lp-arrow" aria-hidden="true" />
+            </Link>
+            <Link to={sellPath} className="lp-btn lp-btn-secondary">
+              Sell a medicine
+            </Link>
+          </div>
 
-        <p className="text-base lg:text-lg text-muted-foreground font-medium max-w-3xl mx-auto leading-relaxed">
-          MedAImart is a web application and technology platform that connects verified buyers, sellers, and delivery partners.
-          It provides a structured environment to list unexpired, surplus medicines, browse quality-checked inventory, complete transactions via secure wallet escrows, and coordinate deliveries with registered logistics riders, thereby reducing pharmaceutical waste and improving access to affordable healthcare.
-        </p>
+          <ul className="lp-enter mt-8 flex flex-col gap-2.5 text-sm text-muted-foreground" style={delay(290)}>
+            {FACTS.map((fact) => {
+              const Icon = fact.icon;
+              return (
+                <li key={fact.text} className="flex items-center gap-2.5">
+                  <Icon size={16} className="text-foreground shrink-0" aria-hidden="true" />
+                  {fact.text}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center pt-8">
-          <Link to="/browse">
-            <Button className="w-full sm:w-auto bg-foreground text-background hover:bg-foreground/90 px-10 h-12 text-[10px] font-bold uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-foreground/5">
-              Start Buying
-            </Button>
-          </Link>
-          <Link to="/register">
-            <Button variant="outline" className="w-full sm:w-auto border-border hover:border-foreground/20 text-foreground px-10 h-12 text-[10px] font-bold uppercase tracking-widest rounded-xl transition-all">
-              Start Selling
-            </Button>
-          </Link>
+        <div className="lp-enter" style={delay(200)}>
+          <HeroListingCard />
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

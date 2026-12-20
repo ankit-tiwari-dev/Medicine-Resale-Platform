@@ -1,90 +1,83 @@
 import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import LandingSectionTitle from "./LandingSectionTitle";
+
+/*
+ * Google OAuth verification needs the home page to state the app's purpose,
+ * which Google data it uses and why, and to link the Privacy Policy and Terms.
+ * Keep this section, and those links, visible on "/".
+ */
+const GOOGLE_DATA = [
+  {
+    term: "Email address",
+    use: "Identifies your MedAImart account, links it to your listings and orders, and is where order updates are sent.",
+  },
+  {
+    term: "Name and profile photo",
+    use: "Shown on your buyer, seller or rider dashboard so the account is recognisably yours.",
+  },
+];
+
+const linkClass = "text-foreground underline underline-offset-2 hover:opacity-70 transition-opacity";
 
 const LandingAboutSection = () => {
   return (
-    <section id="about" className="max-w-4xl mx-auto px-0 sm:px-6 space-y-8">
-      <div className="space-y-4 text-center">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-primary">
-          About MedAImart
-        </p>
-        <h2 className="text-2xl lg:text-4xl font-bold tracking-tight text-foreground normal-case font-serif">
-          What is MedAImart?
-        </h2>
-      </div>
-
-      <div className="rounded-xl border border-border bg-card p-5 sm:p-8 lg:p-10 shadow-sm space-y-6 text-left">
-        <p className="text-base lg:text-lg text-muted-foreground leading-relaxed">
-          <strong className="text-foreground">MedAImart</strong> is a peer-to-peer web application that provides a
-          secure marketplace for buying and selling verified medicines and medical supplies. The
-          platform helps users list unused or surplus medicines, browse verified listings, place
-          orders, manage payments through an integrated wallet, and coordinate delivery with trusted
-          logistics partners.
-        </p>
-
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          MedAImart is operated at{" "}
-          <a
-            href="https://medaimart.vercel.app"
-            className="text-foreground underline underline-offset-2 hover:text-primary transition-colors"
-          >
-            medaimart.vercel.app
-          </a>
-          . Users can create an account with email and password, or sign in with their Google
-          account to access buyer, seller, and delivery features securely.
-        </p>
-
-        {/* Google OAuth Explanation Section */}
-        <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 sm:p-6 space-y-3">
-          <h3 className="text-sm font-bold uppercase tracking-tight text-foreground flex items-center gap-2">
-            🔑 Secure Authentication via Google Sign-In
-          </h3>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            MedAImart integrates Google OAuth to provide a secure and streamlined registration and login experience. 
-            When you sign in using your Google account, our platform accesses your primary profile information:
+    <section id="about" aria-labelledby="about-title" className="scroll-mt-16">
+      <div className="max-w-7xl mx-auto px-6 py-16 lg:py-24 grid gap-10 lg:grid-cols-2 lg:gap-16">
+        <div className="space-y-5">
+          <LandingSectionTitle id="about-title" title="About MedAImart and your data" />
+          <p className="text-base leading-relaxed text-muted-foreground">
+            <strong className="font-semibold text-foreground">MedAImart</strong> is a peer-to-peer web app for
+            reselling unused, unexpired medicines. Sellers list medicines they no longer need, buyers browse
+            verified listings and pay securely, and registered riders collect each item before it is sold.
+            Sellers are paid into an in-app wallet.
           </p>
-          <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
-            <li><strong>Email Address:</strong> Used as your unique identifier to create your MedAImart profile, link your listings, and send order notifications.</li>
-            <li><strong>Name and Profile Photo:</strong> Used to personalize your buyer, seller, or logistics dashboard.</li>
-          </ul>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            Your credentials are kept secure, and we never access or write to your personal Google files or post on your behalf.
-            For more details on how we protect your personal information, please refer to our <Link to="/privacy" className="text-foreground underline hover:text-primary transition-colors">Privacy Policy</Link>.
+          <p className="text-base leading-relaxed text-muted-foreground">
+            MedAImart runs at{" "}
+            <a href="https://medaimart.vercel.app" className={linkClass}>
+              medaimart.vercel.app
+            </a>
+            . You can create an account with an email and password, or sign in with Google.
+          </p>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            MedAImart is not a pharmacy and does not give medical advice. It is a technology platform that connects
+            buyers and sellers. By using it you agree to the{" "}
+            <Link to="/terms" className={linkClass}>
+              Terms of Service
+            </Link>{" "}
+            and the{" "}
+            <Link to="/privacy" className={linkClass}>
+              Privacy Policy
+            </Link>
+            .
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-4 pt-2">
-          <div className="rounded-lg border border-border/60 bg-muted/30 p-5 space-y-2">
-            <h3 className="text-sm font-bold uppercase tracking-tight text-foreground">
-              For buyers
-            </h3>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Browse verified medicine listings, add items to cart, checkout securely, and track
-              delivery until it arrives.
-            </p>
-          </div>
-          <div className="rounded-lg border border-border/60 bg-muted/30 p-5 space-y-2">
-            <h3 className="text-sm font-bold uppercase tracking-tight text-foreground">
-              For sellers
-            </h3>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Upload medicine details, pass listing verification, receive orders, and manage
-              payouts through the MedAImart wallet.
-            </p>
-          </div>
-        </div>
+        <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+          <h3 className="font-sans text-lg font-semibold text-foreground">Signing in with Google</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            If you choose Google sign-in, MedAImart uses Google OAuth and receives only your basic profile:
+          </p>
 
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          MedAImart is not a pharmacy and does not provide medical advice. It is a technology
-          platform that connects verified buyers and sellers. By using MedAImart, you agree to our{" "}
-          <Link to="/terms" className="text-foreground underline underline-offset-2 hover:text-primary transition-colors">
-            Terms of Service
-          </Link>{" "}
-          and{" "}
-          <Link to="/privacy" className="text-foreground underline underline-offset-2 hover:text-primary transition-colors">
-            Privacy Policy
+          <dl className="mt-5 divide-y divide-border border-y border-border">
+            {GOOGLE_DATA.map(({ term, use }) => (
+              <div key={term} className="py-4 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-4">
+                <dt className="text-sm font-semibold text-foreground">{term}</dt>
+                <dd className="mt-1 sm:mt-0 text-sm leading-relaxed text-muted-foreground">{use}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
+            MedAImart never reads or changes your Google files and never posts on your behalf. The Privacy Policy
+            explains how this data is stored and protected.
+          </p>
+
+          <Link to="/privacy" className="lp-link mt-5 text-sm text-foreground py-2">
+            Read the Privacy Policy
+            <ArrowRight size={16} className="lp-arrow" aria-hidden="true" />
           </Link>
-          .
-        </p>
+        </div>
       </div>
     </section>
   );
