@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import medicineService from "../../services/medicineService";
 import Section from "../../components/layout/Section";
-import Container from "../../components/layout/Container";
 import MedicineCard from "../../components/common/MedicineCard";
 import Button from "../../components/common/Button";
 import { MEDICINE_CATEGORIES } from "../../utils/constants";
@@ -87,7 +86,7 @@ const BrowseMedicinesPage = () => {
 
   return (
     <div className="min-h-screen bg-muted/30">
-      <Container className="py-8 lg:py-12 max-w-[1400px]">
+      <div className="max-w-7xl mx-auto px-6 py-8 lg:py-12">
         {/* Page Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
           <div>
@@ -324,7 +323,7 @@ const BrowseMedicinesPage = () => {
             </div>
           </aside>
         </div>
-      </Container>
+      </div>
 
       {/* Mobile Filters Modal */}
       {showMobileFilters && (

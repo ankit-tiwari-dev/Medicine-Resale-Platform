@@ -12,7 +12,7 @@ const NotFoundPage = () => {
       <p className="mt-3 max-w-md text-sm sm:text-base text-muted-foreground leading-relaxed">
         The page you are looking for does not exist or has been moved.
       </p>
-      <div className="mt-8 flex flex-col sm:flex-row items-center gap-3">
+      <div className="mt-8 flex w-full max-w-xs sm:max-w-none flex-col sm:flex-row sm:justify-center items-stretch sm:items-center gap-3">
         <Link
           to="/"
           className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-6 text-xs font-bold uppercase tracking-widest text-primary-foreground transition-opacity hover:opacity-90"

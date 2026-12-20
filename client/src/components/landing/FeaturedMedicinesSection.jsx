@@ -9,8 +9,8 @@ const SkeletonCard = () => (
 
 const FeaturedMedicinesSection = ({ medicines, loading, error }) => {
   return (
-    <section className="py-24 bg-background">
-      <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-8 px-6">
+    <section className="max-w-7xl mx-auto bg-background">
+      <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 md:mb-16 gap-6 md:gap-8 px-6">
         <div className="space-y-3">
           <h2 className="text-3xl lg:text-4xl font-bold tracking-tight text-foreground uppercase font-serif">
             Curated <br />

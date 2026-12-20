@@ -30,7 +30,7 @@ export const AppLogo = ({ className = "", size = "md", tone = "auto", label, sho
       />
       {showWordmark && (
         <span className={`${s.text} font-black tracking-tight leading-none normal-case`}>
-          Med<span className="bg-gradient-to-r from-[#1f6fd1] to-[#22b07d] bg-clip-text text-transparent">AI</span>mart
+          Med<span className={`bg-gradient-to-r bg-clip-text text-transparent ${onDark ? "from-[#4aa8ff] to-[#3ddc97]" : "from-[#1f6fd1] to-[#1a9a6c]"}`}>AI</span>mart
         </span>
       )}
       {label && (
