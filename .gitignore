@@ -23,6 +23,11 @@ tmp/
 *.docx
 *.md
 !/README.md
+# Project documentation is tracked; other Markdown (notes, drafts) stays ignored.
+!/docs/**/*.md
+!/client/README.md
+!/client/docs/*.md
+!/server/README.md
 *.html
 *.txt
 *.pdf

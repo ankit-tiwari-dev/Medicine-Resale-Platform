@@ -1,106 +1,62 @@
-# Theming & Styles
+# Theming and styles
 
-MedAImart uses a **custom design token system** built on Tailwind CSS with CSS custom properties for easy light/dark theming.
+The client has a light and a dark theme built on Tailwind CSS 4. Colours are CSS custom properties that the theme provider sets at runtime, so every Tailwind colour class follows the active theme.
 
----
+## How the theme is applied
 
-## Dark / Light Mode
-
-Mode is toggled via `ThemeContext` (`src/theme/ThemeContext.jsx`). It:
-- Adds/removes `.dark` class on `<html>`
-- Persists preference to `localStorage` as `theme`
-
-```jsx
-import { useTheme } from '@/hooks/useTheme';
-
-const { isDarkMode, toggleTheme } = useTheme();
+```mermaid
+flowchart LR
+    P[theme/colors.js<br/>lightTheme, darkTheme] --> T[ThemeProvider<br/>theme/ThemeContext.js]
+    T -->|sets --theme-* on html| V[CSS variables]
+    T -->|adds or removes .dark on html| D[dark class]
+    V --> G[styles/global.css @theme<br/>--color-* = var of --theme-*]
+    G --> C[Tailwind classes<br/>bg-background, text-primary, ...]
 ```
 
----
+1. `src/theme/colors.js` defines two palettes, `lightTheme` and `darkTheme`.
+2. `ThemeProvider` (`src/theme/ThemeContext.js`) picks one, writes each colour to a `--theme-*` variable on `<html>`, and toggles the `dark` class.
+3. `src/styles/global.css` imports Tailwind and maps those variables to Tailwind colours in its `@theme` block (for example `--color-background: var(--theme-background)`), which generates classes such as `bg-background`, `text-foreground`, `border-border` and `bg-emerald-green`.
 
-## Design Tokens (CSS Variables)
+The initial theme is the saved choice in `localStorage` (`theme`: `light` or `dark`), or the operating system's preference when nothing is saved.
 
-Defined in `src/styles/` and referenced via Tailwind classes. All colors are theme-aware — they automatically change between light and dark modes.
+```jsx
+import { useTheme, useIsDarkMode } from "../../theme/ThemeContext";
 
-### Core Palette
+const { isDarkMode, toggleTheme, theme, typography } = useTheme();
+const dark = useIsDarkMode(); // safe outside the provider, e.g. in tests
+```
 
-| Token | Light | Dark | Tailwind Class |
+`ThemeSwitcher` is the ready-made toggle button.
+
+## Colour tokens
+
+The base palette is monochrome; accent colours carry meaning.
+
+| Token (Tailwind name) | Light | Dark | Typical use |
 |---|---|---|---|
-| `--color-primary` | Teal `#0D9488` | Same | `text-primary`, `bg-primary` |
-| `--color-background` | White | Dark navy | `bg-background` |
-| `--color-foreground` | Dark text | Light text | `text-foreground` |
-| `--color-card` | White | Dark card | `bg-card` |
-| `--color-border` | Gray `#E5E7EB` | Dark border | `border-border` |
-| `--color-muted-foreground` | Gray text | Dim text | `text-muted-foreground` |
+| `background` | `#ffffff` | `#0e0e0e` | Page background |
+| `foreground` | `#000000` | `#ffffff` | Body text |
+| `card` / `surface` | `#ffffff` | `#161616` | Cards and panels |
+| `primary` | `#000000` | `#ffffff` | Primary buttons and links |
+| `secondary`, `muted`, `accent` | light greys | dark greys | Secondary surfaces and hovers |
+| `muted-foreground` | `#737373` | `#8c8c8c` | Secondary text |
+| `border`, `input` | `#e5e5e5` | `#2a2a2a` / `#1a1a1a` | Borders and inputs |
+| `destructive`, `soft-red` | `#ef4444` | `#ef4444` | Errors, destructive actions |
+| `emerald-green` | `#10b981` | `#10b981` | Success, verified states |
+| `soft-cyan` | `#06b6d4` | `#06b6d4` | Highlights |
+| `muted-amber` | `#f59e0b` | `#f59e0b` | Warnings, pending states |
+| `clinical-navy` | `#0f172a` | `#1e293b` | Dark accent sections |
 
-### Semantic Tokens
+Most accents also have `-light` and `-dark` variants (for example `emerald-green-dark`). The full lists are in `src/theme/colors.js` and the `@theme` block of `src/styles/global.css`.
 
-| Token | Color | Usage |
-|---|---|---|
-| `emerald-green` | `#10B981` | Success states, verified badges |
-| `soft-cyan` | `#22D3EE` | Secondary highlights, rider role |
-| `muted-amber` | `#F59E0B` | Warning states, pending badges |
-| `danger` | `#EF4444` | Errors, destructive actions |
-| `warning` | `#F97316` | Live engine indicator, caution |
-| `clinical-navy` | `#0F172A` | Admin terminal dark sections |
+## Fonts
 
----
+`src/styles/global.css` loads Inter and Roboto Slab from Google Fonts and sets `--font-sans` (Inter, body text) and `--font-serif` (Roboto Slab, headings). `index.html` also preloads Playfair Display and Plus Jakarta Sans.
 
-## Tailwind Configuration (`tailwind.config.js`)
+## Logo
 
-Custom colors and fonts are extended in `tailwind.config.js`:
+`AppLogo` (`src/components/common/AppLogo.jsx`) renders the brand mark from `src/assets/brand/mark-light.webp` (for light backgrounds) or `mark-dark.webp` (for dark backgrounds), plus the "MedAImart" wordmark. Favicons, app icons and the social preview image are in `client/public/`.
 
-```js
-theme: {
-  extend: {
-    colors: {
-      primary: 'var(--color-primary)',
-      background: 'var(--color-background)',
-      foreground: 'var(--color-foreground)',
-      card: 'var(--color-card)',
-      border: 'var(--color-border)',
-      'emerald-green': '#10B981',
-      'soft-cyan': '#22D3EE',
-      'muted-amber': '#F59E0B',
-      'danger': '#EF4444',
-      'clinical-navy': '#0F172A',
-    },
-    fontFamily: {
-      serif: ['Playfair Display', 'serif'],
-      sans: ['Inter', 'sans-serif'],
-    }
-  }
-}
-```
+## Unused style files
 
----
-
-## Logo Assets
-
-Two logo files are in `src/assets/`:
-
-| File | Used When |
-|---|---|
-| `black-theme-logo.png` | Dark mode (white/light logo on dark bg) |
-| `white-theme-logo.png` | Light mode (dark logo on white bg) |
-
-Usage:
-```jsx
-import { useTheme } from '@/hooks/useTheme';
-import blackLogo from '@/assets/black-theme-logo.png';
-import whiteLogo from '@/assets/white-theme-logo.png';
-
-const { isDarkMode } = useTheme();
-const logoSrc = isDarkMode ? blackLogo : whiteLogo;
-```
-
----
-
-## Typography Conventions
-
-| Element | Class Pattern | Font |
-|---|---|---|
-| Page headings | `font-serif font-bold text-3xl` | Playfair Display |
-| Body text | `font-sans font-medium` | Inter |
-| Labels / badges | `text-[10px] font-bold uppercase tracking-widest` | Inter |
-| Code / logs | `font-mono text-xs` | System monospace |
+Only `styles/global.css` is imported (from `main.jsx`). `styles/colors.css`, `styles/tokens.css`, `styles/fonts.css` and `styles/typography.css` are not imported anywhere. `tailwind.config.js` is also not loaded: Tailwind 4 reads its configuration from the CSS `@theme` block unless a `@config` directive points at a JavaScript file. The older logo images in `src/assets/` (`black-theme-logo.png`, `white-theme-logo.png`, `symbol.png`) are no longer referenced.
